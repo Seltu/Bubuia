@@ -196,7 +196,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -354735261257320667, guid: c6ba95672d9d3214ca71d4fcfb4f80d8, type: 3}
+  - {fileID: 2100000, guid: 0c7f4931fb40e474a9547e902db13cd1, type: 2}
   - {fileID: 2100000, guid: 282d00c1fcae42c43bfc39040023fdd7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -240,10 +240,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.02
-  m_Height: 0.017354239
-  m_Direction: 2
-  m_Center: {x: 1.43623e-16, y: -0.01, z: 0.0022677958}
+  m_Radius: 0.4
+  m_Height: 12
+  m_Direction: 1
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!114 &940668985213049604
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -7,6 +7,7 @@ Shader "Bubuia/Sprites/Sprite Shadow Universal Lit"
         _Cutoff("Alpha Clip Threshold", Range(0.0, 1.0)) = 0.5
         _metalic("Metallic", Range(0.0, 1.0)) = 0.0
         _smoothness("Smoothness", Range(0.0, 1.0)) = 0.0
+        _MinimumAmbient("Minimum Ambient Lighting", Range(0.0, 1.0)) = 0.0
 
         [HideInInspector] _SpecColor("Specular", Color) = (0.2, 0.2, 0.2, 1)
         [HideInInspector] _EmissionColor("Emission", Color) = (0,0,0,0)
@@ -29,15 +30,15 @@ Shader "Bubuia/Sprites/Sprite Shadow Universal Lit"
         [HideInInspector] _DetailNormalMap("Detail Normal Map", 2D) = "bump" {}
         [HideInInspector] _ClearCoatMap("Clear Coat", 2D) = "white" {}
 
-        [HideInInspector] _Surface("__surface", Float) = 0.0
+        [HideInInspector] _Surface("__surface", Float) = 1.0
         [HideInInspector] _Blend("__blend", Float) = 0.0
         [HideInInspector] _Cull("__cull", Float) = 0.0
         [HideInInspector] _AlphaClip("__clip", Float) = 1.0
-        [HideInInspector] _SrcBlend("__src", Float) = 1.0
-        [HideInInspector] _DstBlend("__dst", Float) = 0.0
+        [HideInInspector] _SrcBlend("__src", Float) = 5.0
+        [HideInInspector] _DstBlend("__dst", Float) = 10.0
         [HideInInspector] _SrcBlendAlpha("__srcA", Float) = 1.0
-        [HideInInspector] _DstBlendAlpha("__dstA", Float) = 0.0
-        [HideInInspector] _ZWrite("__zw", Float) = 1.0
+        [HideInInspector] _DstBlendAlpha("__dstA", Float) = 10.0
+        [HideInInspector] _ZWrite("__zw", Float) = 0.0
         [HideInInspector] _AlphaToMask("__alphaToMask", Float) = 0.0
         [HideInInspector] _QueueOffset("Queue Offset", Float) = 0.0
         [HideInInspector] _ReceiveShadows("Receive Shadows", Float) = 1.0
@@ -51,11 +52,11 @@ Shader "Bubuia/Sprites/Sprite Shadow Universal Lit"
     {
         Tags
         {
-            "RenderType" = "TransparentCutout"
+            "RenderType" = "Transparent"
             "RenderPipeline" = "UniversalPipeline"
             "UniversalMaterialType" = "Lit"
             "IgnoreProjector" = "True"
-            "Queue" = "AlphaTest"
+            "Queue" = "Transparent"
         }
         LOD 300
 
@@ -70,13 +71,11 @@ Shader "Bubuia/Sprites/Sprite Shadow Universal Lit"
 
         #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
 
+        // With SRP Batcher the SpriteRenderer tint arrives in unity_SpriteColor;
+        // with dynamic batching it arrives in the mesh vertex COLOR instead.
         half4 GetSpriteRendererColor()
         {
-        #if defined(UNITY_INSTANCING_ENABLED)
             return half4(unity_SpriteColor);
-        #else
-            return half4(1.0h, 1.0h, 1.0h, 1.0h);
-        #endif
         }
         ENDHLSL
 
@@ -85,10 +84,10 @@ Shader "Bubuia/Sprites/Sprite Shadow Universal Lit"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
 
-            Blend[_SrcBlend][_DstBlend], [_SrcBlendAlpha][_DstBlendAlpha]
-            ZWrite[_ZWrite]
-            Cull[_Cull]
-            AlphaToMask[_AlphaToMask]
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            ZTest LEqual
+            Cull Off
 
             HLSLPROGRAM
             #pragma target 2.0
@@ -145,6 +144,10 @@ Shader "Bubuia/Sprites/Sprite Shadow Universal Lit"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            // Minimum per-channel diffuse GI irradiance for sprite readability.
+            // Declared separately because the stock LitInput owns UnityPerMaterial.
+            half _MinimumAmbient;
 
             #if defined(LOD_FADE_CROSSFADE)
                 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
@@ -405,6 +408,10 @@ Shader "Bubuia/Sprites/Sprite Shadow Universal Lit"
             #endif
 
                 InitializeSpriteBakedGIData(input, inputData);
+
+                // Lift only indirect lighting, keeping the sprite albedo unchanged.
+                // Zero preserves the original URP Lit response.
+                inputData.bakedGI = max(inputData.bakedGI, half3(_MinimumAmbient, _MinimumAmbient, _MinimumAmbient));
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);

@@ -41,7 +41,7 @@ public class FishingRodController : MonoBehaviour
 
 
     #region Unity Methods
-    private void Start()
+    private void OnEnable()
     {
         mainCamera = Camera.main;
         hookObject.gameObject.SetActive(false);
@@ -59,7 +59,7 @@ public class FishingRodController : MonoBehaviour
         _playerAnimator.SetBool("isFishing", true);
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
         EventManager.RemoveListener<bool>("ToggleControls", SetControls);
         EventManager.RemoveListener<Fish>("FishBiteHook", HookFish);

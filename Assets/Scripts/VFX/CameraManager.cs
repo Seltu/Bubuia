@@ -124,14 +124,14 @@ public class CameraManager : Singleton<CameraManager>
     private void Update()
     {
         if (zoomAction.action.ReadValue<float>() > 0)
-            _zoomDirectionBuffer = 0.1f;
+            _zoomDirectionBuffer = 0.5f;
         else if(zoomAction.action.ReadValue<float>() < 0)
-            _zoomDirectionBuffer = -0.1f;
+            _zoomDirectionBuffer = -0.5f;
         _zoomDirectionBuffer = Mathf.MoveTowards(_zoomDirectionBuffer, 0, Time.deltaTime);
 
         if (!_zoomInputLockedByCutscene)
         {
-            _currentZoom = Math.Clamp(_currentZoom + Math.Sign(_zoomDirectionBuffer) * Time.deltaTime * 50f, 0f, maxZoom);
+            _currentZoom = Math.Clamp(_currentZoom + Math.Sign(_zoomDirectionBuffer) * Time.deltaTime * 15f, 0f, maxZoom);
         }
 
         if (_focusingOnTarget)

@@ -10,7 +10,7 @@ public class PlayerEmbarkSpot : Interactable
     [SerializeField] private Animator _animator;
     private bool _awaitingBoat;
     private const float _jumpDuration = 0.5f;
-    private const float _jumpHeight = 2f;
+    private const float _jumpHeight = 3f;
 
     protected override void Start()
     {

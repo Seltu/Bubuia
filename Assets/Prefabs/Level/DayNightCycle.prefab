@@ -27,7 +27,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8120575334293344531}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.06504971, y: -0.913098, z: 0.36891544, w: -0.16100371}
+  m_LocalRotation: {x: 0.53729963, y: 0, z: 0, w: 0.8433915}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -140,7 +140,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b0b3e4eb1769dc46add66db2da75dd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimeManager
-  secondsPerDay: 30
+  secondsPerDay: 360
   fromNightToSunrise: 5
   fromSunriseToDay: 6
   fromDayToSunset: 18
